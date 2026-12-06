@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1426">
+<title>Crimes et délits en France · carte interactive</title>
+<style>__LEAFLET_CSS__</style>
+<style>__CHARTE_CSS__</style>
+<script>__LEAFLET_JS__</script>
+<script>__CHARTE_JS__</script>
+</head>
+<body>
+<header class="bandeau">
+  <div class="titres">
+    <div class="surtitre">Sécurité · Communes de 5&nbsp;000 habitants et plus</div>
+    <h1>Cartographie des crimes et délits en France</h1>
+    <p class="chapo">Faits enregistrés par la police et la gendarmerie, moyenne annuelle 2023-2025
+      (ministère de l'Intérieur, SSMSI). Survolez la carte pour lire un taux, cliquez pour le détail d'une commune.</p>
+  </div>
+  <div class="chiffres">
+    <div class="chiffre"><div class="val" id="mediane"></div><div class="lib">faits pour 1&nbsp;000 habitants par an dans la commune médiane</div></div>
+    <div class="chiffre"><div class="val" id="rapport"></div><div class="lib">entre le quart des communes le plus touché et le moins touché (médianes)</div></div>
+  </div>
+</header>
+
+<main class="grille">
+  <aside class="colonne gauche" aria-label="Réglages et légende">
+    <div class="recherche">
+      <input id="champ" type="search" placeholder="Commune ou département…" autocomplete="off" aria-label="Rechercher">
+      <div class="suggestions" id="suggestions"></div>
+    </div>
+
+    <details class="bloc" open>
+      <summary><span class="num">1</span><span class="t">Réglages</span><span class="resume" id="resumeReglages"></span></summary>
+      <div class="corps">
+        <h3>Type d'infraction</h3>
+        <div class="pastilles" id="choixType"></div>
+        <h3>Affichage</h3>
+        <div class="segments" id="choixVue">
+          <button data-v="communes" class="actif">Communes</button>
+          <button data-v="departements">Départements</button>
+        </div>
+        <div id="blocMesure">
+          <h3>Mesure</h3>
+          <div class="segments" id="choixMesure">
+            <button data-v="taux" class="actif">Taux brut</button>
+            <button data-v="ecart">À densité égale</button>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="bloc" open>
+      <summary><span class="num">2</span><span class="t">Légende</span></summary>
+      <div class="corps">
+        <div class="legende" id="legende"></div>
+        <div class="note" id="noteLegende"></div>
+      </div>
+    </details>
+
+    <details class="bloc">
+      <summary><span class="num">3</span><span class="t">Comment lire la carte</span></summary>
+      <div class="corps lecture">
+        <p><b>Chaque cercle est une commune</b> de 5&nbsp;000 habitants et plus. Sa taille suit la population,
+          sa couleur le nombre de faits pour 1&nbsp;000 habitants par an.</p>
+        <p><b>« À densité égale »</b> compare chaque commune aux communes de densité comparable&nbsp;: une grande ville
+          a mécaniquement plus de faits par habitant qu'un bourg. ×2 signifie deux fois plus que prévu.</p>
+        <div class="avertissement">Ces chiffres comptent les faits <b>enregistrés</b>&nbsp;: ils dépendent aussi des plaintes
+          déposées et de l'activité des forces de l'ordre. Les taux sont rapportés à la population <b>résidente</b>,
+          ce qui gonfle ceux des communes touristiques, commerciales ou d'affaires.</div>
+      </div>
+    </details>
+  </aside>
+
+  <section class="cadre-carte"><div id="carte" aria-label="Carte des crimes et délits"></div></section>
+
+  <aside class="colonne droite" aria-label="Classements">
+    <details class="bloc" open>
+      <summary><span class="num">4</span><span class="t">Villes de 20&nbsp;000 hab. et plus</span></summary>
+      <div class="corps">
+        <div class="sous" id="sousFiche"></div>
+        <h3>Les plus touchées</h3>
+        <table class="classement" id="top"></table>
+        <h3>Les moins touchées</h3>
+        <table class="classement" id="flop"></table>
+        <div class="note">Cliquez sur une ligne pour centrer la carte sur la ville.</div>
+      </div>
+    </details>
+    <details class="bloc" open>
+      <summary><span class="num">5</span><span class="t">Ce qui va de pair</span></summary>
+      <div class="corps">
+        <div class="sous">À densité égale, lien entre ce taux et chaque indicateur social</div>
+        <table class="classement" id="correl" style="margin-top:6px"></table>
+        <div class="note">Corrélation de rang (Spearman) partielle sur 2&nbsp;146 communes, densité neutralisée.
+          <span style="color:#2F6DB5;font-weight:650">Bleu</span>&nbsp;: va avec moins de faits&nbsp;;
+          <span style="color:#C2502C;font-weight:650">orange</span>&nbsp;: avec davantage. Une corrélation n'est pas une cause.</div>
+      </div>
+    </details>
+  </aside>
+</main>
+
+<footer class="pied">
+  <span><b>Sources</b> · Faits&nbsp;: base communale du SSMSI (ministère de l'Intérieur), 2023-2025</span>
+  <span>Indicateurs sociaux&nbsp;: INSEE, recensement 2022 et Filosofi</span>
+  <span>Contours&nbsp;: france-geojson</span><span>Fond de carte&nbsp;: © OpenStreetMap, © CARTO</span>
+</footer>
+
+<script>
+const COMMUNES = __COMMUNES__;      // [lat, lon, nom, dép., pop., taux×8, ratio×8, densité, revenu, pauvreté, chômage, 15-29, HLM, rés. secondaires]
+const DEPTS = __DEPARTEMENTS__;     // {dép.: [taux×8]}
+const CONTOURS = __CONTOURS__;
+const TYPES = __TYPES__;
+const PARTIELLE = __PARTIELLE__;
+const VARIABLES = __VARIABLES__;
+const NT = TYPES.length;
+// Séquentielle validée (un seul ton, du clair au foncé) et divergente bleu → gris → rouge
+const SEQ = ["#F8C3A5","#F49E74","#EC7548","#D8502C","#B33620","#882214","#5C130C"];
+const DIV = ["#1D4F91","#4A86C8","#94BFE6","#B3B8BF","#EFA48F","#D6604D","#A1241E"];
+const BORNES_ECART = [0.5, 0.7, 0.87, 1.15, 1.43, 2];
+const NOMS_DEP = Object.fromEntries(CONTOURS.features.map(f => [f.properties.code, f.properties.nom]));
+
+const etat = { type: 0, vue: "communes", mesure: "taux" };
+const fr = Ash.fr;
+const quantile = (a, q) => { const b = [...a].sort((x, y) => x - y); return b[Math.floor(q * (b.length - 1))]; };
+const classe = (x, b) => { let k = 0; while (k < b.length && x > b[k]) k++; return k; };
+
+const carte = Ash.carte("carte", CONTOURS, "Données : SSMSI, INSEE");
+const rendu = L.canvas({ padding: 0.4, tolerance: 3 });
+const calqueCommunes = L.layerGroup().addTo(carte);
+let calqueDepts = null, seuils = [];
+
+const rayon = pop => Math.max(3, Math.min(16, 1.6 * Math.sqrt(pop / 5000))) * (carte.getZoom() >= 9 ? 1.5 : carte.getZoom() < 6 ? 0.7 : 1);
+const ecartTxt = r => r == null ? "" : `<span class="etiquette ${r > 1.15 ? "plus" : r < 0.87 ? "moins" : "neutre"}">×${fr(r, 2)}</span>`;
+
+function bulleCommune(c) {
+  const i = etat.type, x = c[5 + i], r = c[5 + NT + i];
+  return `<b>${c[2]}</b> <span class="doux">(${c[3]}) · ${c[4].toLocaleString("fr-FR")} hab.</span><br>
+    <span class="gros">${fr(x)}</span> <span class="doux">${TYPES[i].toLowerCase()} pour 1 000 hab. par an</span>` +
+    (r != null ? `<br><span class="doux">×${fr(r, 2)} par rapport aux communes de même densité</span>` : "");
+}
+
+function fenetreCommune(c) {
+  const lignes = TYPES.map((t, i) => c[5 + i] == null ? "" :
+    `<tr class="${i === etat.type ? "choisi" : ""}"><td>${t}</td><td class="r">${fr(c[5 + i])}</td><td class="r">${ecartTxt(c[5 + NT + i])}</td></tr>`).join("");
+  const v = c.slice(5 + 2 * NT), d = (x, n, u) => x == null ? "–" : fr(x, n) + u;
+  return `<div class="fenetre-tete"><div class="titre">${c[2]}</div>
+      <div class="doux">${NOMS_DEP[c[3]] || ""} (${c[3]}) · ${c[4].toLocaleString("fr-FR")} habitants</div></div>
+    <div class="fenetre-corps"><table><tr class="entete"><td>Pour 1 000 hab. par an</td><td class="r">Taux</td><td class="r">À densité égale</td></tr>${lignes}</table>
+      <div class="pied-fenetre">Densité ${d(v[0], 0, " hab./km²")} · revenu médian ${d(v[1], 0, " €")} · pauvreté ${d(v[2], 1, " %")} ·
+      chômage ${d(v[3], 1, " %")} · 15-29 ans ${d(v[4], 1, " %")} · logements sociaux ${d(v[5], 1, " %")} ·
+      résidences secondaires ${d(v[6], 1, " %")}</div></div>`;
+}
+
+const optFenetre = () => ({ autoPanPadding: [20, 20], maxWidth: 340, minWidth: innerWidth > 860 ? 300 : 260 });
+
+function dessiner() {
+  const i = etat.type, communes = etat.vue === "communes", ecart = communes && etat.mesure === "ecart";
+  const valeurs = COMMUNES.map(c => c[5 + i]).filter(x => x != null).sort((a, b) => a - b);
+  const depVal = Object.values(DEPTS).map(v => v[i]).filter(x => x != null).sort((a, b) => a - b);
+  const ref = communes ? valeurs : depVal;
+  seuils = [1, 2, 3, 4, 5, 6].map(k => ref[Math.floor(k * ref.length / 7)]);
+  const bornes = ecart ? BORNES_ECART : seuils, couleurs = ecart ? DIV : SEQ;
+
+  // Chiffres clés et légende
+  document.getElementById("mediane").textContent = fr(quantile(valeurs, 0.5));
+  document.getElementById("rapport").innerHTML = `×${fr(quantile(valeurs, 0.875) / quantile(valeurs, 0.125))}`;
+  document.getElementById("resumeReglages").textContent = TYPES[i];
+  document.getElementById("blocMesure").style.display = communes ? "" : "none";
+  Ash.legende(document.getElementById("legende"), ecart
+    ? { couleurs, unite: `${TYPES[i]} : taux observé ÷ taux attendu d'après la densité`,
+        graduations: ["×0,5", "×0,7", "×0,87", "×1,15", "×1,43", "×2"], poles: ["◀ moins que prévu", "plus que prévu ▶"] }
+    : { couleurs, unite: `${TYPES[i]}, faits pour 1 000 habitants par an${communes ? "" : " (département)"}`,
+        graduations: seuils.map(x => fr(x)), poles: ["◀ plus faible", "plus élevé ▶"] });
+  document.getElementById("noteLegende").textContent = ecart
+    ? "Les villes denses ont plus de faits par habitant. Cette mesure compare chaque commune à la moyenne des communes de même densité : gris, comme attendu ; bleu, moins ; rouge, davantage."
+    : communes
+      ? "Sept classes de même effectif : chaque couleur regroupe un septième des communes. La taille du cercle suit la population."
+      : "Sept classes de même effectif : chaque couleur regroupe un septième des départements.";
+
+  // Communes : les plus peuplées d'abord, les petites par-dessus
+  calqueCommunes.clearLayers();
+  if (communes) {
+    COMMUNES.filter(c => c[5 + i] != null).sort((a, b) => b[4] - a[4]).forEach(c => {
+      const x = ecart ? c[5 + NT + i] : c[5 + i];
+      if (x == null) return;
+      const r = rayon(c[4]);
+      const m = L.circleMarker([c[0], c[1]], { renderer: rendu, radius: r, weight: 0.8, color: "#FFFFFF",
+        fillColor: couleurs[classe(x, bornes)], fillOpacity: 0.92 });
+      m.bindTooltip(() => bulleCommune(c), { className: "bulle", direction: "top", offset: [0, -r], opacity: 1 })
+       .bindPopup(() => fenetreCommune(c), optFenetre())
+       .on("mouseover", () => m.setStyle({ radius: r + 2, weight: 2.2, color: "#0B1426" }))
+       .on("mouseout", () => m.setStyle({ radius: r, weight: 0.8, color: "#FFFFFF" }))
+       .addTo(calqueCommunes);
+    });
+  }
+
+  // Départements
+  if (calqueDepts) carte.removeLayer(calqueDepts);
+  calqueDepts = L.geoJSON(CONTOURS, { renderer: rendu,
+    style: f => { const v = (DEPTS[f.properties.code] || [])[i];
+      return communes ? { color: "#8F9AAB", weight: 0.7, fill: false, interactive: false }
+        : { color: "#FFFFFF", weight: 1, fillOpacity: v != null ? 0.92 : 1, fillColor: v != null ? SEQ[classe(v, seuils)] : "#C9CED6" }; },
+    onEachFeature: (f, couche) => { if (communes) return;
+      const v = DEPTS[f.properties.code] || [];
+      couche.bindTooltip(`<b>${f.properties.nom}</b> <span class="doux">(${f.properties.code})</span><br>` +
+        (v[i] != null ? `<span class="gros">${fr(v[i])}</span> <span class="doux">${TYPES[i].toLowerCase()} pour 1 000 hab. par an</span>`
+                      : `<span class="doux">donnée non disponible</span>`),
+        { className: "bulle", sticky: true, opacity: 1, direction: "top", offset: [0, -10] });
+      couche.on("mouseover", () => { couche.setStyle({ weight: 2.5, color: "#0B1426" }); couche.bringToFront(); })
+            .on("mouseout", () => calqueDepts.resetStyle(couche))
+            .on("click", () => allerDep(f.properties.code));
+    } }).addTo(carte);
+  if (communes) calqueDepts.bringToBack();
+
+  // Fiche : villes de 20 000 habitants et plus
+  const cle = c => ecart ? c[5 + NT + i] : c[5 + i];
+  const tri = COMMUNES.filter(c => c[4] >= 20000 && cle(c) != null).sort((a, b) => cle(b) - cle(a));
+  const max = cle(tri[0]);
+  const fmt = c => ecart ? "×" + fr(cle(c), 2) : fr(cle(c));
+  const jauge = c => { const x = cle(c), col = ecart ? DIV[classe(x, BORNES_ECART)] : SEQ[classe(c[5 + i], seuils)];
+    const w = ecart ? 8 + 92 * Math.min(1, Math.log(x / 0.4) / Math.log(max / 0.4)) : 8 + 92 * x / max;
+    return `<td class="jauge"><div class="jauge-fond"><span style="width:${Math.max(4, w)}%;background:${col}"></span></div></td>`; };
+  const ligne = (c, rang) => `<tr class="cliquable" data-lat="${c[0]}" data-lon="${c[1]}"><td class="rang">${rang}</td>
+    <td>${c[2]}<span class="code">${c[3]}</span></td>${jauge(c)}<td class="v">${fmt(c)}</td></tr>`;
+  document.getElementById("sousFiche").textContent = ecart
+    ? `${TYPES[i]}, taux rapporté à celui des communes de même densité`
+    : `${TYPES[i]}, faits pour 1 000 habitants par an`;
+  document.getElementById("top").innerHTML = tri.slice(0, 5).map((c, k) => ligne(c, k + 1)).join("");
+  document.getElementById("flop").innerHTML = tri.slice(-5).reverse().map((c, k) => ligne(c, tri.length - k)).join("");
+  document.querySelectorAll(".classement tr.cliquable").forEach(tr => tr.onclick = () =>
+    carte.flyTo([+tr.dataset.lat, +tr.dataset.lon], 12, { duration: 0.8 }));
+  document.getElementById("correl").innerHTML = VARIABLES.map((v, j) => {
+    const r = PARTIELLE[TYPES[i]][j], w = Math.abs(r) * 50;
+    const style = r >= 0 ? `left:50%;width:${w}%;background:#D9663A` : `right:50%;width:${w}%;background:#4A86C8`;
+    return `<tr><td style="width:48%">${v}</td><td><div class="barre"><span style="${style}"></span></div></td>
+      <td class="v" style="width:44px">${r > 0 ? "+" : r < 0 ? "−" : ""}${fr(Math.abs(r), 2)}</td></tr>`; }).join("");
+}
+
+function allerDep(code) {
+  const f = CONTOURS.features.find(x => x.properties.code === code);
+  if (f) Ash.aller(carte, L.geoJSON(f).getBounds());
+}
+
+// Contrôles
+document.getElementById("choixType").innerHTML = TYPES.map((t, i) =>
+  `<button data-v="${i}" class="${i === 0 ? "actif" : ""}">${t}</button>`).join("");
+Ash.choix("choixType", v => { etat.type = +v; dessiner(); });
+Ash.choix("choixVue", v => { etat.vue = v; dessiner(); });
+Ash.choix("choixMesure", v => { etat.mesure = v; dessiner(); });
+Ash.recherche(document.getElementById("champ"), document.getElementById("suggestions"),
+  [...CONTOURS.features.map(f => ({ nom: f.properties.nom, detail: "département " + f.properties.code, dep: f.properties.code })),
+   ...COMMUNES.map(c => ({ nom: c[2], detail: `${c[3]} · ${c[4].toLocaleString("fr-FR")} hab.`, c }))],
+  e => e.dep ? allerDep(e.dep) : carte.flyTo([e.c[0], e.c[1]], 12, { duration: 0.8 }));
+let zoomPrec = carte.getZoom();
+carte.on("zoomend", () => { const z = carte.getZoom(); if ((z >= 9) !== (zoomPrec >= 9)) dessiner(); zoomPrec = z; });
+dessiner();
+</script>
+</body>
+</html>

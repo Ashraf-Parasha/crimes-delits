@@ -1,0 +1,374 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{rapport-ash}   % style commun des rapports (noir et blanc, couleur dans les figures)
+\usepackage{pgfplotstable}
+\usepgfplotslibrary{groupplots}
+% Palette divergente des corrélations : bleu (négative), blanc (nulle), orange (positive)
+\pgfplotsset{colormap={correl}{color(0cm)=(couleurA); color(1cm)=(couleurA!45); color(2cm)=(white);
+  color(3cm)=(couleurB!55); color(4cm)=(couleurB!80!black)}}
+
+\begin{document}
+\titrerapport{Cartographie des crimes et délits en France}
+             {Ce qui va de pair avec la délinquance enregistrée, type d'infraction par type d'infraction}
+             {}
+
+\begin{cle}
+\textbf{En bref.} Sur les 2\,146 communes de métropole d'au moins 5\,000 habitants (41 millions de
+personnes), les violences, les dégradations et l'usage de stupéfiants enregistrés suivent d'abord la
+\textbf{pauvreté} : dans le quart des communes les plus pauvres, on enregistre \textbf{3 fois plus de
+violences hors cadre familial} que dans le quart le plus aisé, et ce lien ne doit presque rien à la
+densité. Les \textbf{cambriolages} et les \textbf{escroqueries} suivent la logique inverse : ils sont
+plus fréquents dans les communes \textbf{aisées}. Les vols sans violence suivent la densité et le
+tourisme. Ce sont des corrélations, pas des causes, et elles portent sur des faits \emph{enregistrés}.
+\end{cle}
+
+%=============================================================
+\section{Problématique}
+
+Chaque année, le ministère de l'Intérieur publie, commune par commune, le nombre de crimes et délits
+enregistrés par la police et la gendarmerie. Ces chiffres nourrissent souvent des classements de
+« villes dangereuses » qui mettent toutes les infractions dans le même sac et rapprochent des
+communes qui n'ont rien de comparable. Or un cambriolage, une agression dans la rue et un vol dans
+une voiture n'ont aucune raison d'obéir aux mêmes logiques : ni les mêmes victimes, ni les mêmes
+lieux, ni les mêmes moments.
+
+\begin{cle}
+\textbf{Question.} Quelles caractéristiques d'une commune vont de pair avec un taux élevé de crimes et
+délits, et ces caractéristiques changent-elles selon le type d'infraction ? On croise huit types
+d'infraction avec sept indicateurs de l'INSEE, en raisonnant \emph{à densité égale} pour ne pas
+simplement redécouvrir que les villes concentrent les faits. On regarde enfin quand, dans l'année,
+ces faits sont enregistrés.
+\end{cle}
+
+Le travail est \emph{descriptif} : il mesure des liens statistiques et les cartographie. Il ne
+prétend pas dire pourquoi une commune connaît plus de délinquance qu'une autre.
+
+%=============================================================
+\section{Définitions des termes}
+
+\begin{defi}{Délinquance enregistrée}
+L'ensemble des crimes et délits constatés par la police ou la gendarmerie, en général après une plainte
+ou lors d'un contrôle, et saisis dans leurs logiciels. Le Service statistique ministériel de la sécurité
+intérieure (SSMSI) les publie par commune, en les rattachant à la commune où les faits ont eu lieu.
+Ce n'est pas toute la délinquance : un vol non déclaré n'y figure pas.
+\end{defi}
+
+\begin{defi}{Type d'infraction et unité de compte}
+Le SSMSI regroupe les faits en indicateurs. Selon l'indicateur, on compte des \emph{infractions}
+(cambriolages, dégradations), des \emph{victimes} (violences, escroqueries), des \emph{véhicules}
+(vols dans les véhicules) ou des \emph{personnes mises en cause} (usage de stupéfiants, c'est-à-dire
+des personnes interpellées).
+\end{defi}
+
+\begin{defi}{Taux pour 1\,000 habitants}
+Le nombre annuel de faits divisé par la population résidente de la commune, multiplié par 1\,000.
+Il permet de comparer une ville de 300\,000 habitants et un bourg de 6\,000.
+\end{defi}
+
+\begin{defi}{Les indicateurs de l'INSEE}
+\emph{Densité} : habitants par km², prise en logarithme car elle va de 18 à 28\,000.
+\emph{Revenu médian} : le revenu disponible par unité de consommation qui partage les habitants en
+deux moitiés. \emph{Taux de pauvreté} : part des habitants vivant sous 60\,\% du revenu médian national.
+\emph{Taux de chômage} : chômeurs parmi les actifs de 15 à 64 ans, au sens du recensement.
+\emph{Part des 15-29 ans} dans la population. \emph{Part de logements sociaux} parmi les résidences
+principales. \emph{Part de résidences secondaires} parmi les logements, qui repère les communes
+touristiques.
+\end{defi}
+
+\begin{defi}{Corrélation de rang (Spearman) et corrélation « à densité égale »}
+On classe les communes selon chaque variable, puis on mesure à quel point les deux classements
+concordent : $+1$ s'ils sont identiques, $-1$ s'ils sont inversés, $0$ s'ils sont sans rapport.
+Travailler sur les rangs rend la mesure insensible aux valeurs extrêmes. La version \emph{partielle},
+ou « à densité égale », retire d'abord de chaque classement ce que la densité suffit à prévoir, puis
+compare ce qui reste.
+\end{defi}
+
+\begin{defi}{Indice saisonnier}
+Le niveau d'un mois rapporté à la tendance de l'année, en base 100 : un indice de 120 en décembre
+signifie qu'on enregistre en décembre 20\,\% de faits de plus par jour qu'un mois moyen.
+\end{defi}
+
+%=============================================================
+\section{Méthodes}
+
+La chaîne tient en trois scripts Python courts (figure~\ref{fig:chaine}) : \texttt{telecharger.py}
+récupère les fichiers, \texttt{crimes.py} construit la table des communes et calcule toutes les
+statistiques, \texttt{carte.py} produit la carte interactive.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=0.5cm, >=Stealth, every node/.append style={minimum height=1.45cm}]
+  \node[boite, text width=2.6cm] (a) {Délinquance\\par commune\\{\footnotesize SSMSI, 2016-2025}};
+  \node[boite, text width=2.6cm, below=0.35cm of a] (a2) {Indicateurs\\INSEE\\{\footnotesize recensement 2022}};
+  \coordinate (m) at ($(a.east)!0.5!(a2.east)$);
+  \node[boite, text width=2.6cm, right=0.9cm of m] (b) {Table des\\2\,146 communes\\{\footnotesize $\geq 5\,000$ hab.}};
+  \node[boite, text width=2.7cm, right=of b] (c) {Corrélations\\brutes et\\à densité égale};
+  \node[boite, text width=2.6cm, below=0.35cm of c] (s) {Série mensuelle\\{\footnotesize 2012-2019}};
+  \node[boite, text width=2.4cm, right=of c, fill=couleurA!12, draw=couleurA] (d) {Carte\\interactive};
+  \node[boite, text width=2.4cm, right=of s, fill=couleurB!12, draw=couleurB] (e) {Rapport\\et tableaux};
+  \draw[->, thick] (a.east) -- (b); \draw[->, thick] (a2.east) -- (b);
+  \draw[->, thick] (b) -- (c); \draw[->, thick, couleurA] (c) -- (d); \draw[->, thick, couleurB] (c) -- (e);
+  \draw[->, thick, couleurB] (s) -- (e);
+\end{tikzpicture}
+\caption{Chaîne de traitement, des fichiers officiels à la carte et au rapport.}
+\label{fig:chaine}
+\end{figure}
+
+\textbf{Données et provenance.} Les sites officiels (data.gouv.fr, insee.fr) n'étant pas joignables
+depuis l'environnement de calcul, chaque fichier officiel est pris sur un miroir public qui le
+republie à l'identique, avec vérification de l'empreinte quand elle est publiée :
+la base communale de la délinquance enregistrée du SSMSI, années 2016 à 2025, géographie 2025
+(miroir GitHub \texttt{uolaV/delinquance-france}) ; le recensement 2022 de l'INSEE, population par âge et
+logement (cache public du projet \texttt{hexagonal}, empreintes md5 vérifiées) ; la base « comparateur de
+territoires » de l'INSEE, édition 2025, pour la superficie, le chômage 2022, le revenu médian et le taux
+de pauvreté 2021 (miroir \texttt{IanChel/MSPR-elections}) ; la série mensuelle départementale du SSMSI
+dite « état 4001 », de 1996 à août 2022 (miroir \texttt{MyMsprEPSI/presidential-prediction}).
+
+\textbf{Choix d'analyse.} On fait la moyenne des années 2023, 2024 et 2025 pour lisser les à-coups
+d'une année. On garde les communes de métropole d'au moins 5\,000 habitants : en dessous, quelques faits
+de plus ou de moins font bondir le taux, et le secret statistique masque la plupart des chiffres. Paris,
+Lyon et Marseille comptent chacune pour une commune. Il reste 2\,146 communes et 41 millions d'habitants,
+soit 62\,\% de la population métropolitaine. On retient les huit types d'infraction les mieux renseignés à
+cette échelle (tableau~\ref{tab:types}). Quand un chiffre est masqué par le secret statistique, on prend la
+valeur de remplacement publiée par le ministère, la moyenne des communes masquées du département ; cela
+concerne entre 0 et 18\,\% des cellules selon le type.
+
+\textbf{Carte.} Chaque commune est un cercle dont la taille suit la population. Sa couleur suit le taux,
+en sept classes de même effectif, ou bien l'\emph{écart à la densité} : le taux observé divisé par le taux
+que la densité seule laisserait attendre. Un second calque colore les départements.
+
+%=============================================================
+\section{Calculs}
+
+Notons $F_{c,t,a}$ le nombre de faits de type $t$ enregistrés dans la commune $c$ l'année $a$, et
+$P_{c,a}$ sa population.
+
+\textbf{Taux moyen sur trois ans.} Les faits et les populations sont cumulés avant la division :
+\begin{equation}
+  \tau_{c,t} \;=\; 1\,000 \times \frac{\sum_{a=2023}^{2025} F_{c,t,a}}{\sum_{a=2023}^{2025} P_{c,a}}.
+\end{equation}
+
+\textbf{Corrélation de Spearman.} Soit $R_c$ le rang de la commune $c$ selon le taux $\tau_{c,t}$ et
+$S_c$ son rang selon un indicateur $x$ (le revenu, par exemple). La corrélation de Spearman est la
+corrélation de Pearson des rangs :
+\begin{equation}
+  \rho \;=\; \frac{\sum_c (R_c - \bar R)(S_c - \bar S)}{\sqrt{\sum_c (R_c - \bar R)^2}\,\sqrt{\sum_c (S_c - \bar S)^2}}.
+\end{equation}
+
+\textbf{À densité égale.} Soit $D_c$ le rang de la commune selon sa densité. On régresse chaque série de
+rangs sur $D_c$ et on garde les résidus, c'est-à-dire la part que la densité n'explique pas :
+\begin{equation}
+  \tilde R_c = R_c - (\alpha + \beta D_c), \qquad \tilde S_c = S_c - (\gamma + \delta D_c),
+  \qquad \rho_{\text{partiel}} = \operatorname{corr}(\tilde R, \tilde S).
+\end{equation}
+Si $\rho_{\text{partiel}}$ reste proche de $\rho$, le lien ne tient pas à la densité.
+
+\textbf{Part expliquée.} Pour mesurer ce que les indicateurs disent \emph{ensemble} d'un type d'infraction,
+on régresse $\ln \tau_{c,t}$ sur la densité seule, puis sur les sept indicateurs à la fois, et l'on note
+le coefficient de détermination
+\begin{equation}
+  R^2 \;=\; 1 - \frac{\sum_c (y_c - \hat y_c)^2}{\sum_c (y_c - \bar y)^2},
+\end{equation}
+la part des écarts entre communes que la régression reproduit (0 : rien, 1 : tout).
+
+\textbf{Écart à la densité (carte).} Avec $a_t$ et $b_t$ les coefficients de la droite
+$\ln \tau = a_t + b_t \log_{10} d$, le rapport affiché est
+$\tau_{c,t} \,/\, \exp(a_t + b_t \log_{10} d_c)$ : $\times 2$ signifie deux fois plus de faits que les
+communes de même densité.
+
+\textbf{Indice saisonnier.} Sur la série nationale $y_m$ du mois $m$ (2012-2019, avant la crise sanitaire),
+on divise par le nombre de jours du mois, on calcule la tendance $T_m$ par une moyenne mobile centrée
+sur douze mois, puis on fait la moyenne des rapports par mois calendaire $k$ :
+\begin{equation}
+  I_k \;=\; 100 \times \frac{\overline{(y_m/T_m)}_{\,m \equiv k}}{\frac{1}{12}\sum_{j=1}^{12}\overline{(y_m/T_m)}_{\,m \equiv j}}.
+\end{equation}
+
+%=============================================================
+\section{Résultats}
+
+\subsection{Deux familles d'infractions aux déterminants opposés}
+
+La figure~\ref{fig:correl} donne les 48 corrélations à densité égale. Elle se lit par ligne et fait
+apparaître deux blocs. Les \textbf{violences} (hors famille et intrafamiliales), les \textbf{dégradations}
+et l'\textbf{usage de stupéfiants} sont fortement liés à la pauvreté ($\rho$ de $0{,}53$ à $0{,}73$) et au
+chômage, négativement au revenu médian, et plus modestement aux logements sociaux et à la part de jeunes.
+À l'inverse, les \textbf{cambriolages} et les \textbf{escroqueries} vont avec un revenu \emph{plus élevé}
+($+0{,}29$ et $+0{,}31$), ce qui est cohérent avec l'idée qu'il y a davantage à y voler, sans que les
+données permettent de le démontrer. Les \textbf{vols sans violence} se distinguent par leur lien avec les résidences
+secondaires ($+0{,}45$) : les communes touristiques voient passer bien plus de monde que leurs habitants.
+
+\pgfplotstableread{donnees/corr_partielle.dat}\corr
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10.4cm, height=8.4cm, enlargelimits=false, grid=none, axis on top,
+  xmin=-0.5, xmax=5.5, ymin=-0.5, ymax=7.5,
+  colormap name=correl, point meta min=-0.8, point meta max=0.8,
+  colorbar, colorbar style={width=0.25cm, font=\scriptsize, ytick={-0.8,-0.4,0,0.4,0.8}},
+  xtick={0,...,5}, ytick={0,...,7}, y dir=reverse,
+  xticklabels={Revenu médian, Pauvreté, Chômage, 15-29 ans, Log.\ sociaux, Rés.\ secondaires},
+  yticklabels={Cambriolages, Vols sans violence, Vols dans véhicules, Dégradations,
+    Violences hors famille, Violences intrafamiliales, Usage de stupéfiants, Escroqueries},
+  x tick label style={rotate=30, anchor=north east, font=\footnotesize},
+  y tick label style={font=\footnotesize}, tick style={draw=none},
+  nodes near coords={\pgfmathprintnumber[fixed, fixed zerofill, precision=2, use comma]{\pgfplotspointmeta}},
+  nodes near coords style={font=\scriptsize, anchor=center}]
+\addplot[matrix plot*, mesh/cols=6, point meta=explicit] table[x=x, y=y, meta=r] {\corr};
+\end{axis}
+\end{tikzpicture}
+\caption{Corrélations de Spearman à densité égale, sur 2\,146 communes. Orange : le taux de l'infraction
+est plus élevé là où l'indicateur est élevé ; bleu : plus faible.}
+\label{fig:correl}
+\end{figure}
+
+La densité, elle, change moins les choses qu'on ne le croit. Les corrélations \emph{brutes}, avant de
+neutraliser la densité, sont presque identiques pour les violences (pauvreté : $0{,}75$ brute, $0{,}73$ à
+densité égale) : ce n'est pas un simple effet « grande ville ». La densité joue surtout pour les
+\textbf{vols} : à elle seule elle reproduit 19\,\% des écarts entre communes pour les vols sans violence et
+17\,\% pour les vols dans les véhicules, contre 2 à 9\,\% pour les autres infractions (tableau~\ref{tab:types}).
+Parmi les communes de 5\,000 habitants et plus, la densité sépare surtout les centres des périphéries,
+et la composition sociale pèse davantage.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.7cm}, width=0.47\linewidth, height=5.8cm,
+  ymode=log, yticklabel style={/pgf/number format/.cd, fixed, use comma}, log ticks with fixed point]
+\nextgroupplot[xlabel={Taux de pauvreté (\%)}, ylabel={Faits pour 1\,000 hab. par an},
+  title={\small Violences hors cadre familial}, xmin=0, xmax=48, ymin=0.15, ymax=15]
+\addplot[only marks, mark=*, mark size=0.9pt, couleurD, fill opacity=0.35, draw opacity=0.35]
+  table[x=pauvrete, y=violences] {donnees/nuage.dat};
+\nextgroupplot[xlabel={Revenu médian (milliers d'€)}, title={\small Cambriolages de logement},
+  xmin=14, xmax=49, ymin=0.1, ymax=15]
+\addplot[only marks, mark=*, mark size=0.9pt, couleurA, fill opacity=0.35, draw opacity=0.35]
+  table[x expr=\thisrow{revenu}/1000, y=cambriolages] {donnees/nuage.dat};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Chaque point est une commune (échelle logarithmique en ordonnée). À gauche, $\rho = 0{,}75$ ;
+à droite, $\rho = 0{,}28$ : les deux liens vont en sens contraire, et le second est bien plus lâche.}
+\label{fig:nuages}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{Taux médian par type d'infraction, selon le quart de communes le moins pauvre (Q1) ou le plus
+pauvre (Q4), et part des écarts entre communes expliquée ($R^2$).}
+\label{tab:types}
+\small
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Taux médian (‰ par an)} & \multicolumn{2}{c}{$R^2$} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-7}
+Type d'infraction & Unité & Ensemble & Q1 & Q4 & densité & 7 indic. \\
+\midrule
+Cambriolages de logement & infraction & 2,94 & 3,30 & 2,67 & 0,02 & 0,13 \\
+Vols sans violence contre les personnes & victime & 5,80 & 4,20 & 7,94 & 0,19 & 0,46 \\
+Vols dans les véhicules & véhicule & 2,43 & 2,02 & 2,82 & 0,17 & 0,21 \\
+Destructions et dégradations & infraction & 7,99 & 5,72 & 10,98 & 0,09 & 0,53 \\
+Violences physiques hors famille & victime & 2,69 & 1,52 & 4,61 & 0,07 & 0,46 \\
+Violences physiques intrafamiliales & victime & 3,59 & 2,58 & 4,96 & 0,03 & 0,44 \\
+Usage de stupéfiants & mis en cause & 2,86 & 1,34 & 5,66 & 0,08 & 0,33 \\
+Escroqueries et fraudes & victime & 6,09 & 6,19 & 5,78 & 0,04 & 0,21 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le tableau~\ref{tab:types} rend ces liens concrets. Entre le quart des communes les moins pauvres et le
+quart les plus pauvres, le taux médian de violences hors cadre familial passe de $1{,}5$ à $4{,}6$ faits pour
+1\,000 habitants (\textbf{×3}), celui d'usage de stupéfiants de $1{,}3$ à $5{,}7$ (×4,2), tandis que celui des
+cambriolages \emph{baisse} de $3{,}3$ à $2{,}7$. Les $R^2$ rappellent les limites de l'exercice : les sept
+indicateurs réunis reproduisent environ la moitié des écarts pour les violences et les dégradations, mais
+seulement 13\,\% pour les cambriolages, qui dépendent donc surtout d'autres facteurs (type d'habitat,
+accessibilité, maisons isolées\dots) que ces indicateurs ne décrivent pas.
+
+\subsection{La géographie départementale}
+
+La figure~\ref{fig:carte} montre deux géographies qui ne se superposent pas. Les violences hors cadre
+familial dessinent un croissant Nord, Île-de-France, pourtour méditerranéen, et culminent à Paris
+($4{,}9$~‰) et en Seine-Saint-Denis ($4{,}7$~‰), contre $1{,}8$~‰ dans la Manche. Les violences
+intrafamiliales culminent dans le Pas-de-Calais ($5{,}9$~‰). Les cambriolages, eux, touchent la Gironde,
+la vallée du Rhône, la Provence et le Centre, et épargnent la Corse et la Lozère.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\linewidth]{../figures/carte_departements.pdf}
+\caption{Taux départementaux moyens 2023-2025, toutes communes comprises, pour deux infractions.}
+\label{fig:carte}
+\end{figure}
+
+\subsection{Une saisonnalité propre à chaque infraction}
+
+La figure~\ref{fig:saison} donne les profils saisonniers nationaux. Les \textbf{cambriolages} montent
+nettement à l'automne et culminent en décembre (indice 128, contre 88 en mai) : les journées courtes
+laissent les logements vides dans l'obscurité en fin d'après-midi. Les \textbf{violences physiques}
+culminent en juin (109), avec les longues soirées en extérieur. L'\textbf{usage de stupéfiants} recule de
+21\,\% entre mars et août : il est peu probable que la consommation s'effondre l'été, et ce creux
+reflète plutôt des contrôles moins nombreux pendant les vacances. Les \textbf{vols à la tire} culminent en juillet (112), avec l'afflux
+touristique. Presque toutes les séries plongent en août, mois où l'on porte moins plainte et où les
+effectifs sont réduits.
+
+\pgfplotstableread{donnees/saison.dat}\saison
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.86\linewidth, height=5.6cm, cycle list name=palette, xmin=1, xmax=12,
+  xtick={1,...,12}, xticklabels={janv., févr., mars, avr., mai, juin, juil., août, sept., oct., nov., déc.},
+  x tick label style={font=\footnotesize}, ylabel={Indice (mois moyen = 100)}, ymin=84, ymax=131, ytick={90,100,...,130},
+  legend style={font=\scriptsize, at={(0.5,1.03)}, anchor=south, legend columns=2}]
+\addplot table[x=mois, y=cambriolages] {\saison};
+\addplot table[x=mois, y=violences] {\saison};
+\addplot table[x=mois, y=stupefiants] {\saison};
+\addplot table[x=mois, y=tire] {\saison};
+\draw[repere, dashed] (axis cs:1,100) -- (axis cs:12,100);
+\legend{Cambriolages de logement, Violences physiques, Usage de stupéfiants, Vols à la tire}
+\end{axis}
+\end{tikzpicture}
+\caption{Indice saisonnier mensuel, France métropolitaine, 2012-2019 (état 4001 du SSMSI), en faits par jour.}
+\label{fig:saison}
+\end{figure}
+
+%=============================================================
+\section{Conclusion et limites}
+
+\begin{cle}
+\textbf{Réponse.} Il n'y a pas \emph{une} délinquance mais au moins deux. Les violences, les dégradations et
+l'usage de stupéfiants enregistrés vont de pair avec la pauvreté et le chômage, à densité égale, avec des
+corrélations de rang de $0{,}5$ à $0{,}7$ et des écarts du simple au triple entre communes pauvres et aisées.
+Les cambriolages et les escroqueries suivent la logique inverse et touchent davantage les communes aisées.
+Les vols sans violence suivent la densité et le tourisme. Chaque infraction a aussi son calendrier :
+cambriolages l'hiver, violences au début de l'été.
+\end{cle}
+
+Ces résultats doivent être lus avec plusieurs réserves.
+
+\begin{itemize}
+  \item \textbf{Corrélation n'est pas causalité.} Les indicateurs sont très liés entre eux (pauvreté et
+    chômage : $\rho = 0{,}90$ ; pauvreté et revenu : $-0{,}87$) et il est impossible de dire lequel
+    « compte ». Une commune pauvre diffère d'une commune aisée par mille autres traits que l'on n'observe
+    pas. Et un lien entre communes ne dit rien des individus : ce ne sont pas forcément les habitants
+    pauvres qui commettent ou subissent les faits (erreur dite écologique).
+  \item \textbf{On mesure aussi l'activité policière et les plaintes.} Les faits enregistrés dépendent de la
+    propension à porter plainte, qui varie selon l'infraction et le milieu social, et de la présence des
+    forces de l'ordre. C'est flagrant pour l'usage de stupéfiants, compté en personnes interpellées : son
+    taux reflète en bonne partie l'intensité des contrôles, comme le montre son creux estival.
+  \item \textbf{La population résidente n'est pas la population présente.} Les taux sont rapportés aux
+    habitants. Les communes touristiques, les centres commerciaux ou d'affaires et les villes-centres
+    accueillent bien plus de monde dans la journée ou l'été, ce qui gonfle mécaniquement leurs taux : Paris
+    a le plus fort taux de vols sans violence ($48{,}8$~‰), pour une population présente bien supérieure à
+    ses 2,1 millions d'habitants.
+  \item \textbf{Lieu des faits et domicile des victimes.} Les faits sont rattachés à la commune où ils se
+    sont produits ; pour les escroqueries, souvent commises à distance, ce lieu est en pratique souvent
+    celui du domicile de la victime.
+  \item \textbf{Secret statistique et champ.} Les petits effectifs sont masqués et remplacés par une moyenne
+    départementale, ce qui affecte surtout les départements ruraux de la carte. L'analyse exclut les
+    communes de moins de 5\,000 habitants et l'outre-mer. La série mensuelle s'arrête en août 2022 ; la
+    saisonnalité est mesurée sur 2012-2019 pour éviter les confinements.
+  \item \textbf{Données récupérées sur des miroirs.} Les fichiers officiels viennent de copies publiques ;
+    les empreintes ont été vérifiées pour le recensement ; la base communale a la structure exacte du
+    fichier du ministère (34\,920 communes, 15 indicateurs, 10 années), mais une comparaison avec
+    data.gouv.fr reste souhaitable.
+\end{itemize}
+
+Prolongement naturel : rapporter les taux à une estimation de la population présente (nuitées
+touristiques, emplois) et suivre l'évolution 2016-2025 de chaque type d'infraction.
+
+\end{document}

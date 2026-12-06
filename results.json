@@ -1,0 +1,643 @@
+{
+ "communes": 2146,
+ "population": 40862085,
+ "annees": [
+  2023,
+  2024,
+  2025
+ ],
+ "seuil": 5000,
+ "part_diffusee": {
+  "Cambriolages": 0.954,
+  "Vols sans violence": 0.998,
+  "Vols dans les véhicules": 0.885,
+  "Dégradations": 1.0,
+  "Violences hors famille": 0.907,
+  "Violences intrafamiliales": 0.982,
+  "Usage de stupéfiants": 0.823,
+  "Escroqueries": 1.0
+ },
+ "taux_median": {
+  "Cambriolages": 2.94,
+  "Vols sans violence": 5.8,
+  "Vols dans les véhicules": 2.43,
+  "Dégradations": 7.99,
+  "Violences hors famille": 2.69,
+  "Violences intrafamiliales": 3.59,
+  "Usage de stupéfiants": 2.86,
+  "Escroqueries": 6.09
+ },
+ "correlation_brute": {
+  "log_densite": {
+   "Cambriolages": 0.102,
+   "Vols sans violence": 0.421,
+   "Vols dans les véhicules": 0.423,
+   "Dégradations": 0.302,
+   "Violences hors famille": 0.248,
+   "Violences intrafamiliales": 0.185,
+   "Usage de stupéfiants": 0.275,
+   "Escroqueries": 0.181
+  },
+  "revenu": {
+   "Cambriolages": 0.282,
+   "Vols sans violence": -0.201,
+   "Vols dans les véhicules": -0.014,
+   "Dégradations": -0.57,
+   "Violences hors famille": -0.644,
+   "Violences intrafamiliales": -0.665,
+   "Usage de stupéfiants": -0.422,
+   "Escroqueries": 0.3
+  },
+  "pauvrete": {
+   "Cambriolages": -0.167,
+   "Vols sans violence": 0.435,
+   "Vols dans les véhicules": 0.192,
+   "Dégradations": 0.703,
+   "Violences hors famille": 0.745,
+   "Violences intrafamiliales": 0.706,
+   "Usage de stupéfiants": 0.563,
+   "Escroqueries": -0.126
+  },
+  "chomage": {
+   "Cambriolages": -0.104,
+   "Vols sans violence": 0.436,
+   "Vols dans les véhicules": 0.202,
+   "Dégradations": 0.692,
+   "Violences hors famille": 0.702,
+   "Violences intrafamiliales": 0.655,
+   "Usage de stupéfiants": 0.524,
+   "Escroqueries": -0.077
+  },
+  "jeunes": {
+   "Cambriolages": -0.136,
+   "Vols sans violence": 0.366,
+   "Vols dans les véhicules": 0.353,
+   "Dégradations": 0.337,
+   "Violences hors famille": 0.412,
+   "Violences intrafamiliales": 0.377,
+   "Usage de stupéfiants": 0.339,
+   "Escroqueries": -0.003
+  },
+  "hlm": {
+   "Cambriolages": -0.147,
+   "Vols sans violence": 0.277,
+   "Vols dans les véhicules": 0.26,
+   "Dégradations": 0.451,
+   "Violences hors famille": 0.487,
+   "Violences intrafamiliales": 0.491,
+   "Usage de stupéfiants": 0.362,
+   "Escroqueries": -0.097
+  },
+  "secondaires": {
+   "Cambriolages": 0.067,
+   "Vols sans violence": 0.253,
+   "Vols dans les véhicules": -0.059,
+   "Dégradations": 0.098,
+   "Violences hors famille": 0.0,
+   "Violences intrafamiliales": -0.137,
+   "Usage de stupéfiants": 0.098,
+   "Escroqueries": 0.271
+  }
+ },
+ "correlation_partielle": {
+  "revenu": {
+   "Cambriolages": 0.286,
+   "Vols sans violence": -0.211,
+   "Vols dans les véhicules": -0.004,
+   "Dégradations": -0.59,
+   "Violences hors famille": -0.659,
+   "Violences intrafamiliales": -0.673,
+   "Usage de stupéfiants": -0.432,
+   "Escroqueries": 0.309
+  },
+  "pauvrete": {
+   "Cambriolages": -0.208,
+   "Vols sans violence": 0.358,
+   "Vols dans les véhicules": 0.077,
+   "Dégradations": 0.674,
+   "Violences hors famille": 0.726,
+   "Violences intrafamiliales": 0.694,
+   "Usage de stupéfiants": 0.525,
+   "Escroqueries": -0.191
+  },
+  "chomage": {
+   "Cambriolages": -0.138,
+   "Vols sans violence": 0.367,
+   "Vols dans les véhicules": 0.098,
+   "Dégradations": 0.664,
+   "Violences hors famille": 0.68,
+   "Violences intrafamiliales": 0.639,
+   "Usage de stupéfiants": 0.485,
+   "Escroqueries": -0.134
+  },
+  "jeunes": {
+   "Cambriolages": -0.257,
+   "Vols sans violence": 0.146,
+   "Vols dans les véhicules": 0.126,
+   "Dégradations": 0.2,
+   "Violences hors famille": 0.34,
+   "Violences intrafamiliales": 0.34,
+   "Usage de stupéfiants": 0.223,
+   "Escroqueries": -0.151
+  },
+  "hlm": {
+   "Cambriolages": -0.241,
+   "Vols sans violence": 0.065,
+   "Vols dans les véhicules": 0.04,
+   "Dégradations": 0.359,
+   "Violences hors famille": 0.433,
+   "Violences intrafamiliales": 0.473,
+   "Usage de stupéfiants": 0.264,
+   "Escroqueries": -0.235
+  },
+  "secondaires": {
+   "Cambriolages": 0.106,
+   "Vols sans violence": 0.45,
+   "Vols dans les véhicules": 0.088,
+   "Dégradations": 0.214,
+   "Violences hors famille": 0.086,
+   "Violences intrafamiliales": -0.084,
+   "Usage de stupéfiants": 0.203,
+   "Escroqueries": 0.352
+  }
+ },
+ "regression": {
+  "r2_densite": {
+   "Cambriolages": 0.017,
+   "Vols sans violence": 0.192,
+   "Vols dans les véhicules": 0.172,
+   "Dégradations": 0.09,
+   "Violences hors famille": 0.073,
+   "Violences intrafamiliales": 0.029,
+   "Usage de stupéfiants": 0.08,
+   "Escroqueries": 0.038
+  },
+  "r2_tout": {
+   "Cambriolages": 0.132,
+   "Vols sans violence": 0.46,
+   "Vols dans les véhicules": 0.213,
+   "Dégradations": 0.532,
+   "Violences hors famille": 0.457,
+   "Violences intrafamiliales": 0.435,
+   "Usage de stupéfiants": 0.327,
+   "Escroqueries": 0.21
+  }
+ },
+ "saisonnalite": {
+  "Cambriolages de logement": [
+   109.1,
+   102.2,
+   96.9,
+   90.8,
+   87.9,
+   88.2,
+   93.4,
+   100.7,
+   90.5,
+   95.3,
+   117.6,
+   127.5
+  ],
+  "Vols à la tire": [
+   95.4,
+   98.9,
+   99.9,
+   101.7,
+   96.2,
+   106.2,
+   111.8,
+   97.3,
+   96.0,
+   97.5,
+   97.5,
+   101.7
+  ],
+  "Violences physiques non crapuleuses": [
+   94.7,
+   96.2,
+   99.8,
+   99.0,
+   99.2,
+   109.4,
+   105.8,
+   93.8,
+   103.7,
+   104.2,
+   99.8,
+   94.5
+  ],
+  "Violences sexuelles": [
+   95.9,
+   100.8,
+   103.9,
+   100.9,
+   99.4,
+   108.3,
+   100.9,
+   90.7,
+   99.5,
+   105.3,
+   101.7,
+   92.6
+  ],
+  "Destructions et dégradations": [
+   100.4,
+   98.3,
+   99.2,
+   102.8,
+   100.1,
+   103.6,
+   106.9,
+   91.3,
+   97.2,
+   101.3,
+   100.4,
+   98.4
+  ],
+  "Usage de stupéfiants": [
+   100.0,
+   106.5,
+   111.1,
+   106.4,
+   98.5,
+   99.5,
+   90.4,
+   87.5,
+   102.3,
+   108.8,
+   100.0,
+   89.1
+  ],
+  "Vols liés aux véhicules": [
+   94.2,
+   97.0,
+   98.5,
+   101.1,
+   102.0,
+   103.4,
+   102.7,
+   94.6,
+   99.4,
+   105.8,
+   104.9,
+   96.2
+  ]
+ },
+ "departements_extremes": {
+  "Cambriolages": {
+   "min": [
+    "2B",
+    0.7
+   ],
+   "max": [
+    "18",
+    4.87
+   ],
+   "mediane": 2.9450000000000003
+  },
+  "Vols sans violence": {
+   "min": [
+    "48",
+    2.81
+   ],
+   "max": [
+    "75",
+    48.82
+   ],
+   "mediane": 5.725
+  },
+  "Vols dans les véhicules": {
+   "min": [
+    "23",
+    0.62
+   ],
+   "max": [
+    "69",
+    9.64
+   ],
+   "mediane": 2.375
+  },
+  "Dégradations": {
+   "min": [
+    "12",
+    4.97
+   ],
+   "max": [
+    "66",
+    11.76
+   ],
+   "mediane": 7.38
+  },
+  "Violences hors famille": {
+   "min": [
+    "50",
+    1.77
+   ],
+   "max": [
+    "75",
+    4.92
+   ],
+   "mediane": 2.71
+  },
+  "Violences intrafamiliales": {
+   "min": [
+    "12",
+    2.3
+   ],
+   "max": [
+    "62",
+    5.89
+   ],
+   "mediane": 3.3499999999999996
+  },
+  "Usage de stupéfiants": {
+   "min": [
+    "49",
+    1.67
+   ],
+   "max": [
+    "75",
+    12.35
+   ],
+   "mediane": 3.165
+  },
+  "Escroqueries": {
+   "min": [
+    "79",
+    4.29
+   ],
+   "max": [
+    "75",
+    11.88
+   ],
+   "mediane": 5.779999999999999
+  }
+ },
+ "quartiles": {
+  "pauvrete": {
+   "Cambriolages": [
+    3.3,
+    3.02,
+    2.86,
+    2.67
+   ],
+   "Vols sans violence": [
+    4.2,
+    5.36,
+    6.43,
+    7.94
+   ],
+   "Vols dans les véhicules": [
+    2.02,
+    2.42,
+    2.59,
+    2.82
+   ],
+   "Dégradations": [
+    5.72,
+    7.35,
+    8.91,
+    10.98
+   ],
+   "Violences hors famille": [
+    1.52,
+    2.23,
+    3.24,
+    4.61
+   ],
+   "Violences intrafamiliales": [
+    2.58,
+    3.3,
+    3.99,
+    4.96
+   ],
+   "Usage de stupéfiants": [
+    1.34,
+    2.41,
+    3.58,
+    5.66
+   ],
+   "Escroqueries": [
+    6.19,
+    6.27,
+    6.11,
+    5.78
+   ]
+  },
+  "revenu": {
+   "Cambriolages": [
+    2.57,
+    2.68,
+    3.13,
+    3.56
+   ],
+   "Vols sans violence": [
+    7.28,
+    5.73,
+    4.94,
+    5.26
+   ],
+   "Vols dans les véhicules": [
+    2.57,
+    2.28,
+    2.35,
+    2.49
+   ],
+   "Dégradations": [
+    10.89,
+    8.47,
+    6.98,
+    6.4
+   ],
+   "Violences hors famille": [
+    4.55,
+    3.02,
+    2.08,
+    1.76
+   ],
+   "Violences intrafamiliales": [
+    5.04,
+    3.91,
+    3.08,
+    2.73
+   ],
+   "Usage de stupéfiants": [
+    5.1,
+    3.09,
+    1.99,
+    1.88
+   ],
+   "Escroqueries": [
+    5.63,
+    5.93,
+    6.09,
+    6.66
+   ]
+  },
+  "log_densite": {
+   "Cambriolages": [
+    2.7,
+    3.04,
+    2.97,
+    3.02
+   ],
+   "Vols sans violence": [
+    4.44,
+    5.27,
+    5.83,
+    8.24
+   ],
+   "Vols dans les véhicules": [
+    1.67,
+    2.26,
+    2.71,
+    3.36
+   ],
+   "Dégradations": [
+    6.64,
+    7.57,
+    8.51,
+    8.87
+   ],
+   "Violences hors famille": [
+    2.09,
+    2.57,
+    2.92,
+    3.17
+   ],
+   "Violences intrafamiliales": [
+    3.21,
+    3.39,
+    3.75,
+    3.84
+   ],
+   "Usage de stupéfiants": [
+    1.95,
+    2.69,
+    2.79,
+    4.12
+   ],
+   "Escroqueries": [
+    5.79,
+    6.03,
+    6.09,
+    6.42
+   ]
+  },
+  "secondaires": {
+   "Cambriolages": [
+    2.72,
+    3.02,
+    3.09,
+    2.91
+   ],
+   "Vols sans violence": [
+    4.77,
+    5.43,
+    6.53,
+    6.89
+   ],
+   "Vols dans les véhicules": [
+    2.64,
+    2.44,
+    2.45,
+    2.22
+   ],
+   "Dégradations": [
+    8.0,
+    7.51,
+    8.3,
+    8.49
+   ],
+   "Violences hors famille": [
+    2.79,
+    2.46,
+    2.92,
+    2.6
+   ],
+   "Violences intrafamiliales": [
+    3.93,
+    3.48,
+    3.49,
+    3.32
+   ],
+   "Usage de stupéfiants": [
+    2.63,
+    2.43,
+    3.38,
+    3.33
+   ],
+   "Escroqueries": [
+    5.48,
+    6.18,
+    6.22,
+    6.43
+   ]
+  }
+ },
+ "correlations_entre_variables": {
+  "log_densite": {
+   "log_densite": 1.0,
+   "revenu": -0.02,
+   "pauvrete": 0.3,
+   "chomage": 0.28,
+   "jeunes": 0.62,
+   "hlm": 0.54,
+   "secondaires": -0.32
+  },
+  "revenu": {
+   "log_densite": -0.02,
+   "revenu": 1.0,
+   "pauvrete": -0.88,
+   "chomage": -0.8,
+   "jeunes": -0.24,
+   "hlm": -0.48,
+   "secondaires": 0.12
+  },
+  "pauvrete": {
+   "log_densite": 0.3,
+   "revenu": -0.88,
+   "pauvrete": 1.0,
+   "chomage": 0.9,
+   "jeunes": 0.42,
+   "hlm": 0.61,
+   "secondaires": -0.08
+  },
+  "chomage": {
+   "log_densite": 0.28,
+   "revenu": -0.8,
+   "pauvrete": 0.9,
+   "chomage": 1.0,
+   "jeunes": 0.32,
+   "hlm": 0.56,
+   "secondaires": -0.04
+  },
+  "jeunes": {
+   "log_densite": 0.62,
+   "revenu": -0.24,
+   "pauvrete": 0.42,
+   "chomage": 0.32,
+   "jeunes": 1.0,
+   "hlm": 0.6,
+   "secondaires": -0.3
+  },
+  "hlm": {
+   "log_densite": 0.54,
+   "revenu": -0.48,
+   "pauvrete": 0.61,
+   "chomage": 0.56,
+   "jeunes": 0.6,
+   "hlm": 1.0,
+   "secondaires": -0.4
+  },
+  "secondaires": {
+   "log_densite": -0.32,
+   "revenu": 0.12,
+   "pauvrete": -0.08,
+   "chomage": -0.04,
+   "jeunes": -0.3,
+   "hlm": -0.4,
+   "secondaires": 1.0
+  }
+ }
+}
