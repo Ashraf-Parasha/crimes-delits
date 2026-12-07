@@ -1,7 +1,7 @@
 # Cartographie des crimes et délits en France
 
 **Quelles caractéristiques d'une commune vont de pair avec la délinquance enregistrée, type d'infraction par type d'infraction ?**
-Data science · statistique descriptive · corrélations partielles · saisonnalité · cartographie web · Python, pandas, Leaflet
+Science des données · statistique descriptive · corrélations partielles · saisonnalité · cartographie web · Python, pandas, Leaflet
 
 [![Aperçu de la carte interactive](docs/apercu_carte.png)](https://ashraf-parasha.github.io/crimes-delits/carte_crimes_delits.html)
 
@@ -96,4 +96,4 @@ La carte s'ouvre aussi en local : télécharger `carte_crimes_delits.html` et l'
 
 ---
 
-Bilal Ashraf · Master Ingénierie Mathématique, Université Côte d'Azur
+Bilal Ashraf · Master en Ingénierie Mathématique, Université Côte d'Azur
