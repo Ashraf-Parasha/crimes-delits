@@ -5,7 +5,7 @@ Data science · statistique descriptive · corrélations partielles · saisonnal
 
 [![Aperçu de la carte interactive](docs/apercu_carte.png)](https://ashraf-parasha.github.io/crimes-delits/carte_crimes_delits.html)
 
-🗺️ [Ouvrir la carte interactive](https://ashraf-parasha.github.io/crimes-delits/carte_crimes_delits.html) · 📄 [Rapport PDF (7 pages)](rapport/rapport.pdf)
+🗺️ [Ouvrir la carte interactive](https://ashraf-parasha.github.io/crimes-delits/carte_crimes_delits.html) · 📄 [Rapport PDF (7 pages)](rapport/rapport.pdf) · 🇬🇧 [Version anglaise de ce projet](https://github.com/Ashraf-Parasha/crime-mapping-france)
 
 ## Problématique
 
