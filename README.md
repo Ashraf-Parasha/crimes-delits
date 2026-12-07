@@ -33,7 +33,7 @@ sur un miroir public qui le republie.
 - **Comparateur de territoires de l'INSEE, édition 2025** (superficie, chômage, revenu médian, pauvreté) :
   via [IanChel/MSPR-elections](https://github.com/IanChel/MSPR-elections).
 - **Contours** : [gregoiredavid/france-geojson](https://github.com/gregoiredavid/france-geojson) ;
-  Leaflet 1.9.4 (BSD-2), fond © OpenStreetMap © CARTO, police Inter (SIL OFL 1.1).
+  Leaflet 1.9.4 (BSD-2), fond © Esri, © OpenStreetMap, police Inter (SIL OFL 1.1).
 
 ## Méthode
 
